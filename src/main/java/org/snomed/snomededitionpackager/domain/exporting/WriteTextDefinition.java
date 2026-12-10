@@ -1,5 +1,6 @@
 package org.snomed.snomededitionpackager.domain.exporting;
 
+import org.ihtsdo.otf.naming.PackageType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snomed.snomededitionpackager.domain.datastore.DataStore;
@@ -34,24 +35,31 @@ public class WriteTextDefinition implements ExportWriter {
 		String effectiveTime = exportConfiguration.getEffectiveTime();
 		boolean full = exportConfiguration.isFull();
 		boolean sort = exportConfiguration.isSort();
+		PackageType packageType = exportConfiguration.getPackageType();
+		boolean legacyNaming = exportConfiguration.isLegacyNaming();
 
-		for (String languageCode : dataStore.readTextDefinitionLanguageCodes()) {
-			Path fullPath = Paths.get(FileNameService.getTextDefinition(rf2Package, RF2.FULL, languageCode, shortName, effectiveTime));
-			Path snapshotPath = Paths.get(FileNameService.getTextDefinition(rf2Package, RF2.SNAPSHOT, languageCode, shortName, effectiveTime));
+		Collection<String> languageCodes = legacyNaming
+				? dataStore.readTextDefinitionLanguageCodes() // include dialect in file name
+				: Collections.singletonList(null); // omit dialect from file name
 
-			// Create text file(s)
-			boolean createdTextFiles = createTextFiles(full, fullPath, snapshotPath);
-			if (!createdTextFiles) {
-				return false;
-			}
-
-			// Write to text file(s)
-			if (!writeTextDefinitions(full, sort, fullPath, snapshotPath, languageCode)) {
+		for (String languageCode : languageCodes) {
+			if (!writeTextDefinitionsForLanguage(full, sort, rf2Package, shortName, effectiveTime, packageType, legacyNaming, languageCode)) {
 				return false;
 			}
 		}
 
 		return true;
+	}
+
+	@SuppressWarnings("java:S107")
+	private boolean writeTextDefinitionsForLanguage(boolean full, boolean sort, String rf2Package, String shortName, String effectiveTime, PackageType packageType, boolean legacyNaming, String languageCode) {
+		Path fullPath = Paths.get(FileNameService.getTextDefinition(rf2Package, RF2.FULL, languageCode, shortName, effectiveTime, packageType, legacyNaming));
+		Path snapshotPath = Paths.get(FileNameService.getTextDefinition(rf2Package, RF2.SNAPSHOT, languageCode, shortName, effectiveTime, packageType, legacyNaming));
+
+		if (!createTextFiles(full, fullPath, snapshotPath)) {
+			return false;
+		}
+		return writeTextDefinitions(full, sort, fullPath, snapshotPath, languageCode);
 	}
 
 	private boolean writeTextDefinitions(boolean full, boolean sort, Path fullPath, Path snapshotPath, String languageCode) {
@@ -63,7 +71,7 @@ public class WriteTextDefinition implements ExportWriter {
 
 				// Write latest to Snapshot
 				Description latest = value.iterator().next();
-				boolean matchLanguageCode = Objects.equals(latest.getLanguageCode(), languageCode);
+				boolean matchLanguageCode = languageCode == null || Objects.equals(latest.getLanguageCode(), languageCode);
 				if (matchLanguageCode) {
 					snapshotWriter.write(latest.toRF2() + RF2.LINE_ENDING);
 				}
@@ -74,7 +82,7 @@ public class WriteTextDefinition implements ExportWriter {
 
 					// Write everything to Full
 					for (Description textDefinition : textDefinitions) {
-						matchLanguageCode = Objects.equals(textDefinition.getLanguageCode(), languageCode);
+						matchLanguageCode = languageCode == null || Objects.equals(textDefinition.getLanguageCode(), languageCode);
 						if (matchLanguageCode) {
 							fullWriter.write(textDefinition.toRF2() + RF2.LINE_ENDING);
 						}

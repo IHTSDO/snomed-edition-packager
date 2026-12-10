@@ -1,5 +1,6 @@
 package org.snomed.snomededitionpackager.command;
 
+import org.ihtsdo.otf.naming.PackageType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snomed.snomededitionpackager.domain.arguments.Arguments;
@@ -82,7 +83,9 @@ public class PackageHandler {
 		String full = arguments.getArg("full");
 		String sort = arguments.getArg("sort");
 		String readMe = arguments.getArg("readMe");
-		ExportConfiguration exportConfiguration = new ExportConfiguration(this.rf2Package, shortName, effectiveTime, releasePackageInformation, full, sort, readMe);
+		PackageType packageType = PackageType.fromTag(arguments.getArg("packageType")).orElse(null);
+		String legacyNaming = arguments.getArg("legacyNaming");
+		ExportConfiguration exportConfiguration = new ExportConfiguration(this.rf2Package, shortName, effectiveTime, releasePackageInformation, full, sort, readMe, packageType, legacyNaming);
 		boolean success = exportService.export(exportConfiguration);
 
 		long end = System.currentTimeMillis();

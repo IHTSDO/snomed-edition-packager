@@ -1,5 +1,6 @@
 package org.snomed.snomededitionpackager.domain.exporting;
 
+import org.ihtsdo.otf.naming.PackageType;
 import org.junit.jupiter.api.Test;
 import org.snomed.snomededitionpackager.IntegrationTest;
 import org.snomed.snomededitionpackager.domain.rf2.*;
@@ -24,7 +25,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -68,7 +69,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -104,7 +105,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "true"));
 		assertTrue(success);
 
 		// unzip
@@ -122,6 +123,39 @@ class ExportServiceTest extends IntegrationTest {
 		assertEquals(2, snapshot.size());
 		assertEquals(RF2.HEADER_DESCRIPTION, snapshot.get(0));
 		assertEquals(mar.toRF2(), snapshot.get(1));
+	}
+
+	@Test
+	void export_ShouldWriteDescriptionsWithoutDialect_WhenNewNamingConvention() {
+		Description en = new Description().setDescriptionId("678910").setEffectiveTime("20260101").setActive("1").setModuleId("A").setConceptId("12345").setLanguageCode("en").setTypeId("FSN").setCaseSignificanceId("CI");
+		addDescription(en);
+
+		Description xx = new Description().setDescriptionId("678911").setEffectiveTime("20260101").setActive("1").setModuleId("A").setConceptId("12345").setLanguageCode("xx").setTypeId("FSN").setCaseSignificanceId("CI");
+		addDescription(xx);
+
+		// export with new naming convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20260101", "*", "true", "false", "*", PackageType.EDITION, "false"));
+		assertTrue(success);
+
+		// unzip
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+
+		// Both en and xx descriptions should be in one dialect-free file
+		List<String> full = unzipped.get(rf2PackageName + "/Full/Terminology/sct2_DescriptionEdition_Full_MVN_20260101.txt");
+		assertNotNull(full);
+		assertEquals(3, full.size());
+		assertEquals(RF2.HEADER_DESCRIPTION, full.get(0));
+
+		List<String> snapshot = unzipped.get(rf2PackageName + "/Snapshot/Terminology/sct2_DescriptionEdition_Snapshot_MVN_20260101.txt");
+		assertNotNull(snapshot);
+		assertEquals(3, snapshot.size());
+		assertEquals(RF2.HEADER_DESCRIPTION, snapshot.get(0));
+
+		// No per-dialect files should exist
+		assertNull(unzipped.get(FileNameService.getDescription(rf2PackageName, RF2.FULL, "en", "MVN", "20260101", PackageType.EDITION)));
+		assertNull(unzipped.get(FileNameService.getDescription(rf2PackageName, RF2.FULL, "xx", "MVN", "20260101", PackageType.EDITION)));
 	}
 
 	@Test
@@ -148,7 +182,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "true"));
 		assertTrue(success);
 
 		// unzip
@@ -184,7 +218,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -228,7 +262,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -264,7 +298,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -308,7 +342,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -344,7 +378,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -388,7 +422,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -425,7 +459,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -469,7 +503,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -505,7 +539,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -549,7 +583,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -585,7 +619,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "true"));
 		assertTrue(success);
 
 		// unzip
@@ -629,7 +663,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "true"));
 		assertTrue(success);
 
 		// unzip
@@ -669,7 +703,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "false", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -716,7 +750,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -742,7 +776,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -766,7 +800,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -779,6 +813,35 @@ class ExportServiceTest extends IntegrationTest {
 	}
 
 	@Test
+	void export_ShouldIncludeExpectedTag_WhenPackageTypeIsEdition() {
+		// data
+		Concept concept = new Concept().setConceptId("12345").setEffectiveTime("20250101").setActive("1").setModuleId("A").setDefinitionStatusId("PRIMITIVE");
+		addConcept(concept);
+
+		cacheFileName("SIMPLE", "Refset/Content/der2_Refset_Simple");
+		cacheFileHeader("SIMPLE", RF2.HEADER_REFSET_SIMPLE);
+		ReferenceSetMember member = new ReferenceSetMember().setId("436e81a8-a203-4181-82d2-162fa0f46d46").setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("SIMPLE").setReferencedComponentId("12345");
+		addReferenceSetMember(member);
+
+		// export
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", PackageType.EDITION, "false"));
+		assertTrue(success);
+
+		// unzip
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+
+		// assert core files carry the Edition tag
+		assertNotNull(unzipped.get(FileNameService.getConcept(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", PackageType.EDITION)));
+		assertNotNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE", PackageType.EDITION)));
+
+		// assert no files exist without the Edition tag
+		assertNull(unzipped.get(FileNameService.getConcept(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101")));
+		assertNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE")));
+	}
+
+	@Test
 	void export_ShouldNotWriteDuplicateHeaders_WhenGivenEmptyKnownFiles() {
 		// data
 		String fileName = "Snapshot/Terminology/sct2_Identifier_Snapshot_MVN_20250101";
@@ -787,7 +850,7 @@ class ExportServiceTest extends IntegrationTest {
 		// export
 		String exportLocation = createExportLocation();
 		String rf2PackageName = exportLocation.split("/")[1];
-		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*"));
+		boolean success = exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "true", "true", "*", null, "false"));
 		assertTrue(success);
 
 		// unzip
@@ -797,5 +860,225 @@ class ExportServiceTest extends IntegrationTest {
 		List<String> identifier = unzipped.get(rf2PackageName + "/" + fileName + ".txt");
 		assertEquals(1, identifier.size());
 		assertEquals(RF2.HEADER_IDENTIFIER, identifier.get(0));
+	}
+
+	@Test
+	void export_ShouldMergeIntoCurrentConventionFile_WhenMixedInputAndCurrentNaming() {
+		// A mix of conventions: Association (new) and AssociationReference (legacy)
+		cacheFileName("ASSOC_NEW", "Refset/Content/der2_cRefset_Association");
+		cacheFileHeader("ASSOC_NEW", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("ASSOC_LEG", "Refset/Content/der2_cRefset_AssociationReference");
+		cacheFileHeader("ASSOC_LEG", RF2.HEADER_REFSET_SIMPLE);
+
+		ReferenceSetMember fromNewPackage = new ReferenceSetMember().setId("aaaaaaaa-0000-0000-0000-000000000001").setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_NEW").setReferencedComponentId("11111");
+		addReferenceSetMember(fromNewPackage);
+		ReferenceSetMember fromLegacyPackage = new ReferenceSetMember().setId("bbbbbbbb-0000-0000-0000-000000000002").setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_LEG").setReferencedComponentId("22222");
+		addReferenceSetMember(fromLegacyPackage);
+
+		// export with new convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "false")));
+
+		// assert new convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		String currentAssocSnapshot = FileNameService.applyCurrentConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_LEG"));
+		List<String> mergedFile = unzipped.get(currentAssocSnapshot);
+		assertNotNull(mergedFile);
+		assertEquals(3, mergedFile.size());
+
+		// assert old convention
+		assertNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_LEG")));
+	}
+
+	@Test
+	void export_ShouldMergeIntoLegacyConventionFile_WhenMixedInputAndLegacyNaming() {
+		// A mix of conventions: Association (new) and AssociationReference (legacy)
+		cacheFileName("ASSOC_NEW", "Refset/Content/der2_cRefset_Association");
+		cacheFileHeader("ASSOC_NEW", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("ASSOC_LEG", "Refset/Content/der2_cRefset_AssociationReference");
+		cacheFileHeader("ASSOC_LEG", RF2.HEADER_REFSET_SIMPLE);
+
+		ReferenceSetMember fromNewPackage = new ReferenceSetMember().setId("aaaaaaaa-0000-0000-0000-000000000001").setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_NEW").setReferencedComponentId("11111");
+		addReferenceSetMember(fromNewPackage);
+		ReferenceSetMember fromLegacyPackage = new ReferenceSetMember().setId("bbbbbbbb-0000-0000-0000-000000000002").setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_LEG").setReferencedComponentId("22222");
+		addReferenceSetMember(fromLegacyPackage);
+
+		// export with old convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "true")));
+
+		// assert old convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		String legacyAssocSnapshot = FileNameService.applyLegacyConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_NEW"));
+		List<String> mergedFile = unzipped.get(legacyAssocSnapshot);
+		assertNotNull(mergedFile);
+		assertEquals(3, mergedFile.size());
+
+		// assert new convention
+		assertNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_NEW")));
+	}
+
+	@Test
+	void export_ShouldDeduplicateMember_WhenSameMemberAppearsInMixedPackages_CurrentNaming() {
+		// same member in both legacy & new files
+		cacheFileName("ASSOC_NEW", "Refset/Content/der2_cRefset_Association");
+		cacheFileHeader("ASSOC_NEW", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("ASSOC_LEG", "Refset/Content/der2_cRefset_AssociationReference");
+		cacheFileHeader("ASSOC_LEG", RF2.HEADER_REFSET_SIMPLE);
+
+		String sharedUuid = "cccccccc-0000-0000-0000-000000000003";
+		addReferenceSetMember(new ReferenceSetMember().setId(sharedUuid).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_NEW").setReferencedComponentId("11111"));
+		addReferenceSetMember(new ReferenceSetMember().setId(sharedUuid).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_LEG").setReferencedComponentId("11111")); // duplicate — ignored
+
+		// export with new convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "false")));
+
+		// assert new convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		String assocSnapshot = fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_NEW");
+		List<String> file = unzipped.get(assocSnapshot);
+		assertNotNull(file);
+		assertEquals(2, file.size());
+	}
+
+	@Test
+	void export_ShouldDeduplicateMember_WhenSameMemberAppearsInMixedPackages_LegacyNaming() {
+		// same member in both legacy & new files
+		cacheFileName("ASSOC_NEW", "Refset/Content/der2_cRefset_Association");
+		cacheFileHeader("ASSOC_NEW", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("ASSOC_LEG", "Refset/Content/der2_cRefset_AssociationReference");
+		cacheFileHeader("ASSOC_LEG", RF2.HEADER_REFSET_SIMPLE);
+
+		String sharedUuid = "cccccccc-0000-0000-0000-000000000003";
+		addReferenceSetMember(new ReferenceSetMember().setId(sharedUuid).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_NEW").setReferencedComponentId("11111"));
+		addReferenceSetMember(new ReferenceSetMember().setId(sharedUuid).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_LEG").setReferencedComponentId("11111")); // duplicate — ignored
+
+		// export with old convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "true")));
+
+		// assert old convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		String legacyAssocSnapshot = FileNameService.applyLegacyConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_NEW"));
+		List<String> file = unzipped.get(legacyAssocSnapshot);
+		assertNotNull(file);
+		assertEquals(2, file.size());
+	}
+
+	@Test
+	void export_ShouldRenameToCurrentConvention_WhenLegacyInputAndCurrentNaming() {
+		// cache old (AssociationReference, SimpleRefset)
+		cacheFileName("ASSOC_REF", "Refset/Content/der2_cRefset_AssociationReference");
+		cacheFileHeader("ASSOC_REF", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("SIMPLE_REF", "Refset/Content/der2_cRefset_SimpleRefset");
+		cacheFileHeader("SIMPLE_REF", RF2.HEADER_REFSET_SIMPLE);
+
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_REF").setReferencedComponentId("12345"));
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("SIMPLE_REF").setReferencedComponentId("12345"));
+
+		// export with new convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "false")));
+
+		// assert new convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		String currentAssociation = FileNameService.applyCurrentConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_REF"));
+		String currentSimple = FileNameService.applyCurrentConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE_REF"));
+		assertNotNull(unzipped.get(currentAssociation));
+		assertNotNull(unzipped.get(currentSimple));
+
+		// assert old convention
+		assertNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_REF")));
+		assertNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE_REF")));
+	}
+
+	@Test
+	void export_ShouldRenameToLegacyConvention_WhenCurrentInputAndLegacyNaming() {
+		// cache new (Association, Simple)
+		cacheFileName("ASSOCIATION", "Refset/Content/der2_cRefset_Association");
+		cacheFileHeader("ASSOCIATION", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("SIMPLE", "Refset/Content/der2_cRefset_Simple");
+		cacheFileHeader("SIMPLE", RF2.HEADER_REFSET_SIMPLE);
+
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOCIATION").setReferencedComponentId("12345"));
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("SIMPLE").setReferencedComponentId("12345"));
+
+		// export with old convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "true")));
+
+		// assert old convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		String legacyAssociation = FileNameService.applyLegacyConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOCIATION"));
+		String legacySimple = FileNameService.applyLegacyConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE"));
+		assertNotNull(unzipped.get(legacyAssociation));
+		assertNotNull(unzipped.get(legacySimple));
+
+		// assert new convention
+		assertNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOCIATION")));
+		assertNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE")));
+	}
+
+	@Test
+	void export_ShouldPreserveCurrentConvention_WhenCurrentInputAndCurrentNaming() {
+		// cache new (Association, Simple)
+		cacheFileName("ASSOCIATION", "Refset/Content/der2_cRefset_Association");
+		cacheFileHeader("ASSOCIATION", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("SIMPLE", "Refset/Content/der2_cRefset_Simple");
+		cacheFileHeader("SIMPLE", RF2.HEADER_REFSET_SIMPLE);
+
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOCIATION").setReferencedComponentId("12345"));
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("SIMPLE").setReferencedComponentId("12345"));
+
+		// export with new convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "false")));
+
+		// assert new convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		assertNotNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOCIATION")));
+		assertNotNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE")));
+
+		// assert old convention
+		String legacyAssociation = FileNameService.applyLegacyConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOCIATION"));
+		String legacySimple = FileNameService.applyLegacyConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE"));
+		assertNull(unzipped.get(legacyAssociation));
+		assertNull(unzipped.get(legacySimple));
+	}
+
+	@Test
+	void export_ShouldPreserveLegacyConvention_WhenLegacyInputAndLegacyNaming() {
+		// cache old (AssociationReference, SimpleRefset)
+		cacheFileName("ASSOC_REF", "Refset/Content/der2_cRefset_AssociationReference");
+		cacheFileHeader("ASSOC_REF", RF2.HEADER_REFSET_SIMPLE);
+		cacheFileName("SIMPLE_REF", "Refset/Content/der2_cRefset_SimpleRefset");
+		cacheFileHeader("SIMPLE_REF", RF2.HEADER_REFSET_SIMPLE);
+
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("ASSOC_REF").setReferencedComponentId("12345"));
+		addReferenceSetMember(new ReferenceSetMember().setId(UUID.randomUUID().toString()).setEffectiveTime("20250101").setActive("1").setModuleId("A").setRefsetId("SIMPLE_REF").setReferencedComponentId("12345"));
+
+		// export with old convention
+		String exportLocation = createExportLocation();
+		String rf2PackageName = exportLocation.split("/")[1];
+		assertTrue(exportService.export(new ExportConfiguration(exportLocation, "MVN", "20250101", "*", "false", "false", "*", null, "true")));
+
+		// assert old convention
+		Map<String, List<String>> unzipped = unzipExportLocation(exportLocation);
+		assertNotNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_REF")));
+		assertNotNull(unzipped.get(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE_REF")));
+
+		// assert new convention
+		String currentAssociation = FileNameService.applyCurrentConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "ASSOC_REF"));
+		String currentSimple = FileNameService.applyCurrentConventionRenames(fileNameService.getReferenceSet(rf2PackageName, RF2.SNAPSHOT, "MVN", "20250101", "SIMPLE_REF"));
+		assertNull(unzipped.get(currentAssociation));
+		assertNull(unzipped.get(currentSimple));
 	}
 }

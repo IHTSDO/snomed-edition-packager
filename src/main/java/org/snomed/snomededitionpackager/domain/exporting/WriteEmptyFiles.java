@@ -33,7 +33,13 @@ public class WriteEmptyFiles implements ExportWriter {
 		String rf2Package = exportConfiguration.getRf2Package();
 
 		for (Map.Entry<String, String> entrySet : dataStore.readEmptyFiles().entrySet()) {
-			String fileName = String.format("%s/%s.txt", rf2Package, entrySet.getKey());
+			String normalizedKey = FileNameService.insertPackageTypeTag(entrySet.getKey(), exportConfiguration.getPackageType());
+			if (exportConfiguration.isLegacyNaming()) {
+				normalizedKey = FileNameService.applyLegacyConventionRenames(normalizedKey);
+			} else {
+				normalizedKey = FileNameService.applyCurrentConventionRenames(normalizedKey);
+			}
+			String fileName = String.format("%s/%s.txt", rf2Package, normalizedKey);
 			String fileHeader = entrySet.getValue();
 			Path path = Paths.get(fileName);
 

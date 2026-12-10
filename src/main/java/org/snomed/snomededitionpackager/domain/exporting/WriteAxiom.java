@@ -1,5 +1,6 @@
 package org.snomed.snomededitionpackager.domain.exporting;
 
+import org.ihtsdo.otf.naming.PackageType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snomed.snomededitionpackager.domain.datastore.DataStore;
@@ -32,8 +33,9 @@ public class WriteAxiom implements ExportWriter {
 		String rf2Package = exportConfiguration.getRf2Package();
 		String shortName = exportConfiguration.getShortName();
 		String effectiveTime = exportConfiguration.getEffectiveTime();
-		Path fullPath = Paths.get(FileNameService.getAxiom(rf2Package, RF2.FULL, shortName, effectiveTime));
-		Path snapshotPath = Paths.get(FileNameService.getAxiom(rf2Package, RF2.SNAPSHOT, shortName, effectiveTime));
+		PackageType packageType = exportConfiguration.getPackageType();
+		Path fullPath = Paths.get(FileNameService.getAxiom(rf2Package, RF2.FULL, shortName, effectiveTime, packageType));
+		Path snapshotPath = Paths.get(FileNameService.getAxiom(rf2Package, RF2.SNAPSHOT, shortName, effectiveTime, packageType));
 		boolean full = exportConfiguration.isFull();
 		boolean sort = exportConfiguration.isSort();
 

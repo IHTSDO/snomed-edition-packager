@@ -209,6 +209,7 @@ public class ImportService {
 							input = FileNameService.removeShortNameEffectiveTime(input);
 							input = FileNameService.removeLeadingSlashes(input, 4);
 							input = FileNameService.removeDerivativePrefix(input);
+							input = FileNameService.removePackageTypeTag(input);
 							String refsetId = columns[4];
 							input = replaceReferenceSetName(importConfiguration, refsetId, input);
 
@@ -255,6 +256,7 @@ public class ImportService {
 					input = FileNameService.removeLeadingSlashes(input, numberToKeep);
 					input = input + "_" + importConfiguration.getShortName() + "_" + importConfiguration.getEffectiveTime();
 					input = FileNameService.removeDerivativePrefix(input);
+					input = FileNameService.removePackageTypeTag(input);
 
 					if (secondLine == null) {
 						// Only header is present

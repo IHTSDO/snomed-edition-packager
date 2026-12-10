@@ -1,5 +1,7 @@
 package org.snomed.snomededitionpackager.domain.exporting;
 
+import org.ihtsdo.otf.naming.PackageType;
+
 public class ExportConfiguration {
 	private final String rf2Package;
 	private final String shortName;
@@ -8,8 +10,11 @@ public class ExportConfiguration {
 	private final boolean full;
 	private final boolean sort;
 	private final String readMe;
+	private final PackageType packageType;
+	private final boolean legacyNaming;
 
-	public ExportConfiguration(String rf2Package, String shortName, String effectiveTime, String releasePackageInformation, String full, String sort, String readMe) {
+	@SuppressWarnings("java:S107")
+	public ExportConfiguration(String rf2Package, String shortName, String effectiveTime, String releasePackageInformation, String full, String sort, String readMe, PackageType packageType, String legacyNaming) {
 		this.rf2Package = rf2Package;
 		this.shortName = shortName;
 		this.effectiveTime = effectiveTime;
@@ -17,6 +22,8 @@ public class ExportConfiguration {
 		this.full = "true".equals(full);
 		this.sort = "true".equals(sort);
 		this.readMe = readMe;
+		this.packageType = packageType;
+		this.legacyNaming = "true".equals(legacyNaming);
 	}
 
 	public String getRf2Package() {
@@ -45,5 +52,13 @@ public class ExportConfiguration {
 
 	public String getReadMe() {
 		return readMe;
+	}
+
+	public PackageType getPackageType() {
+		return packageType;
+	}
+
+	public boolean isLegacyNaming() {
+		return legacyNaming;
 	}
 }

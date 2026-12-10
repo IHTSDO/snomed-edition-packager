@@ -43,8 +43,8 @@ public class WriteReferenceSetMember implements ExportWriter {
 			List<Set<ReferenceSetMember>> values = entrySet.getValue();
 
 			// Prepare text file(s)
-			Path fullPath = Paths.get(fileNameService.getReferenceSet(rf2Package, RF2.FULL, shortName, effectiveTime, refsetId));
-			Path snapshotPath = Paths.get(fileNameService.getReferenceSet(rf2Package, RF2.SNAPSHOT, shortName, effectiveTime, refsetId));
+			Path fullPath = Paths.get(resolveReferenceSetPath(exportConfiguration, rf2Package, RF2.FULL, shortName, effectiveTime, refsetId));
+			Path snapshotPath = Paths.get(resolveReferenceSetPath(exportConfiguration, rf2Package, RF2.SNAPSHOT, shortName, effectiveTime, refsetId));
 			boolean full = exportConfiguration.isFull();
 
 			// Create text file(s)
@@ -78,6 +78,17 @@ public class WriteReferenceSetMember implements ExportWriter {
 		}
 
 		return true;
+	}
+
+	private String resolveReferenceSetPath(ExportConfiguration exportConfiguration, String rf2Package, String type, String shortName, String effectiveTime, String refsetId) {
+		String path = fileNameService.getReferenceSet(rf2Package, type, shortName, effectiveTime, refsetId, exportConfiguration.getPackageType());
+		if (exportConfiguration.isLegacyNaming()) {
+			path = FileNameService.applyLegacyConventionRenames(path);
+		} else {
+			path = FileNameService.applyCurrentConventionRenames(path);
+		}
+
+		return path;
 	}
 
 	private Map<String, List<Set<ReferenceSetMember>>> groupReferenceSetMembersByFileName(boolean sort) {

@@ -8,7 +8,8 @@ import org.springframework.shell.standard.ShellComponent;
 import org.springframework.shell.standard.ShellMethod;
 import org.springframework.shell.standard.ShellOption;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 @ShellComponent
 public class PackageCommand {
@@ -30,23 +31,27 @@ public class PackageCommand {
 			@ShellOption(defaultValue = "false") String sort,
 			@ShellOption(defaultValue = "*") String readMe,
 			@ShellOption(defaultValue = "false") String report,
-			@ShellOption(defaultValue = "*") String referenceSetsByType
+			@ShellOption(defaultValue = "*") String referenceSetsByType,
+			@ShellOption(defaultValue = "*") String packageType,
+			@ShellOption(defaultValue = "false") String legacyNaming
 	) {
 		long start = System.currentTimeMillis();
-		LOGGER.info("Creating package... shortName={} input={} output={} effectiveTime={} full={} releasePackageInformation={} sort={} readMe={} report={} referenceSetsByType={}", shortName, input, output, effectiveTime, full, releasePackageInformation, sort, readMe, report, referenceSetsByType);
-		boolean success = packageHandler.combine(new Arguments(Command.PACKAGE,
-				Map.of("shortName", shortName,
-						"input", input,
-						"output", output,
-						"effectiveTime", effectiveTime,
-						"full", full,
-						"releasePackageInformation", releasePackageInformation,
-						"sort", sort,
-						"readMe", readMe,
-						"report", report,
-						"referenceSetsByType", referenceSetsByType
-				))
-		);
+		LOGGER.info("Creating package... shortName={} input={} output={} effectiveTime={} full={} releasePackageInformation={} sort={} readMe={} report={} referenceSetsByType={} packageType={} legacyNaming={}", shortName, input, output, effectiveTime, full, releasePackageInformation, sort, readMe, report, referenceSetsByType, packageType, legacyNaming);
+
+		Map<String, String> args = new HashMap<>();
+		args.put("shortName", shortName);
+		args.put("input", input);
+		args.put("output", output);
+		args.put("effectiveTime", effectiveTime);
+		args.put("full", full);
+		args.put("releasePackageInformation", releasePackageInformation);
+		args.put("sort", sort);
+		args.put("readMe", readMe);
+		args.put("report", report);
+		args.put("referenceSetsByType", referenceSetsByType);
+		args.put("packageType", packageType);
+		args.put("legacyNaming", legacyNaming);
+		boolean success = packageHandler.combine(new Arguments(Command.PACKAGE, args));
 
 		long end = System.currentTimeMillis();
 		long total = (end - start) / 1_000;

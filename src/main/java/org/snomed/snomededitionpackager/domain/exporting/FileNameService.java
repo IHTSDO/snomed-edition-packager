@@ -1,5 +1,6 @@
 package org.snomed.snomededitionpackager.domain.exporting;
 
+import org.ihtsdo.otf.naming.PackageType;
 import org.snomed.snomededitionpackager.domain.datastore.DataStore;
 import org.springframework.stereotype.Component;
 
@@ -17,75 +18,167 @@ public class FileNameService {
 	}
 
 	public static String getAxiom(String rf2PackageName, String type, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_sRefset_OWLExpression%s_%s_%s.txt", rf2PackageName, type, type, shortName, effectiveTime);
+		return getAxiom(rf2PackageName, type, shortName, effectiveTime, null);
+	}
+
+	public static String getAxiom(String rf2PackageName, String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/%s/Terminology/sct2_sRefset%s_OWLExpression%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getAxiom(String type, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_sRefset_OWLExpression%s_%s_%s.txt", type, type, shortName, effectiveTime);
+		return getAxiom(type, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getAxiom(String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/Terminology/sct2_sRefset%s_OWLExpression%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getConcept(String rf2PackageName, String type, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_Concept_%s_%s_%s.txt", rf2PackageName, type, type, shortName, effectiveTime);
+		return getConcept(rf2PackageName, type, shortName, effectiveTime, null);
+	}
+
+	public static String getConcept(String rf2PackageName, String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/%s/Terminology/sct2_Concept%s_%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getConcept(String type, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_Concept_%s_%s_%s.txt", type, type, shortName, effectiveTime);
+		return getConcept(type, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getConcept(String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/Terminology/sct2_Concept%s_%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getConcreteRelationship(String rf2PackageName, String type, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_RelationshipConcreteValues_%s_%s_%s.txt", rf2PackageName, type, type, shortName, effectiveTime);
+		return getConcreteRelationship(rf2PackageName, type, shortName, effectiveTime, null);
+	}
+
+	public static String getConcreteRelationship(String rf2PackageName, String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/%s/Terminology/sct2_RelationshipConcreteValues%s_%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getConcreteRelationship(String type, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_RelationshipConcreteValues_%s_%s_%s.txt", type, type, shortName, effectiveTime);
+		return getConcreteRelationship(type, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getConcreteRelationship(String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/Terminology/sct2_RelationshipConcreteValues%s_%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getDescription(String rf2PackageName, String type, String languageCode, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_Description_%s-%s_%s_%s.txt", rf2PackageName, type, type, languageCode, shortName, effectiveTime);
+		return getDescription(rf2PackageName, type, languageCode, shortName, effectiveTime, null);
+	}
+
+	public static String getDescription(String rf2PackageName, String type, String languageCode, String shortName, String effectiveTime, PackageType packageType) {
+		return getDescription(rf2PackageName, type, languageCode, shortName, effectiveTime, packageType, true);
+	}
+
+	public static String getDescription(String rf2PackageName, String type, String languageCode, String shortName, String effectiveTime, PackageType packageType, boolean legacyNaming) {
+		if (legacyNaming) {
+			return String.format("%s/%s/Terminology/sct2_Description%s_%s-%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, languageCode, shortName, effectiveTime);
+		} else {
+			return String.format("%s/%s/Terminology/sct2_Description%s_%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
+		}
 	}
 
 	public static String getDescription(String type, String languageCode, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_Description_%s-%s_%s_%s.txt", type, type, languageCode, shortName, effectiveTime);
+		return getDescription(type, languageCode, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getDescription(String type, String languageCode, String shortName, String effectiveTime, PackageType packageType) {
+		return getDescription(type, languageCode, shortName, effectiveTime, packageType, true);
+	}
+
+	public static String getDescription(String type, String languageCode, String shortName, String effectiveTime, PackageType packageType, boolean legacyNaming) {
+		if (legacyNaming) {
+			return String.format("%s/Terminology/sct2_Description%s_%s-%s_%s_%s.txt", type, tag(packageType), type, languageCode, shortName, effectiveTime);
+		} else {
+			return String.format("%s/Terminology/sct2_Description%s_%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
+		}
 	}
 
 	public static String getIdentifier(String rf2PackageName, String type, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_Identifier_%s_%s_%s.txt", rf2PackageName, type, type, shortName, effectiveTime);
+		return getIdentifier(rf2PackageName, type, shortName, effectiveTime, null);
+	}
+
+	public static String getIdentifier(String rf2PackageName, String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/%s/Terminology/sct2_Identifier%s_%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getIdentifier(String type, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_Identifier_%s_%s_%s.txt", type, type, shortName, effectiveTime);
+		return getIdentifier(type, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getIdentifier(String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/Terminology/sct2_Identifier%s_%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getRelationship(String rf2PackageName, String type, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_Relationship_%s_%s_%s.txt", rf2PackageName, type, type, shortName, effectiveTime);
+		return getRelationship(rf2PackageName, type, shortName, effectiveTime, null);
+	}
+
+	public static String getRelationship(String rf2PackageName, String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/%s/Terminology/sct2_Relationship%s_%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getRelationship(String type, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_Relationship_%s_%s_%s.txt", type, type, shortName, effectiveTime);
+		return getRelationship(type, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getRelationship(String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/Terminology/sct2_Relationship%s_%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getStatedRelationship(String rf2PackageName, String type, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_StatedRelationship_%s_%s_%s.txt", rf2PackageName, type, type, shortName, effectiveTime);
+		return getStatedRelationship(rf2PackageName, type, shortName, effectiveTime, null);
+	}
+
+	public static String getStatedRelationship(String rf2PackageName, String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/%s/Terminology/sct2_StatedRelationship%s_%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getStatedRelationship(String type, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_StatedRelationship_%s_%s_%s.txt", type, type, shortName, effectiveTime);
+		return getStatedRelationship(type, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getStatedRelationship(String type, String shortName, String effectiveTime, PackageType packageType) {
+		return String.format("%s/Terminology/sct2_StatedRelationship%s_%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
 	}
 
 	public static String getTextDefinition(String rf2PackageName, String type, String languageCode, String shortName, String effectiveTime) {
-		return String.format("%s/%s/Terminology/sct2_TextDefinition_%s-%s_%s_%s.txt", rf2PackageName, type, type, languageCode, shortName, effectiveTime);
+		return getTextDefinition(rf2PackageName, type, languageCode, shortName, effectiveTime, null);
+	}
+
+	public static String getTextDefinition(String rf2PackageName, String type, String languageCode, String shortName, String effectiveTime, PackageType packageType) {
+		return getTextDefinition(rf2PackageName, type, languageCode, shortName, effectiveTime, packageType, true);
+	}
+
+	public static String getTextDefinition(String rf2PackageName, String type, String languageCode, String shortName, String effectiveTime, PackageType packageType, boolean legacyNaming) {
+		if (legacyNaming) {
+			return String.format("%s/%s/Terminology/sct2_TextDefinition%s_%s-%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, languageCode, shortName, effectiveTime);
+		} else {
+			return String.format("%s/%s/Terminology/sct2_TextDefinition%s_%s_%s_%s.txt", rf2PackageName, type, tag(packageType), type, shortName, effectiveTime);
+		}
 	}
 
 	public static String getTextDefinition(String type, String languageCode, String shortName, String effectiveTime) {
-		return String.format("%s/Terminology/sct2_TextDefinition_%s-%s_%s_%s.txt", type, type, languageCode, shortName, effectiveTime);
+		return getTextDefinition(type, languageCode, shortName, effectiveTime, (PackageType) null);
+	}
+
+	public static String getTextDefinition(String type, String languageCode, String shortName, String effectiveTime, PackageType packageType) {
+		return getTextDefinition(type, languageCode, shortName, effectiveTime, packageType, true);
+	}
+
+	public static String getTextDefinition(String type, String languageCode, String shortName, String effectiveTime, PackageType packageType, boolean legacyNaming) {
+		if (legacyNaming) {
+			return String.format("%s/Terminology/sct2_TextDefinition%s_%s-%s_%s_%s.txt", type, tag(packageType), type, languageCode, shortName, effectiveTime);
+		} else {
+			return String.format("%s/Terminology/sct2_TextDefinition%s_%s_%s_%s.txt", type, tag(packageType), type, shortName, effectiveTime);
+		}
 	}
 
 	public static String getReadme(String rf2PackageName, String effectiveTime) {
 		return rf2PackageName + "/" + "Readme_en_" + effectiveTime + ".txt";
-	}
-
-	public static String getReadme(String effectiveTime) {
-		return "Readme_en_" + effectiveTime + ".txt";
 	}
 
 	public static String getReleasePackageInformation(String rf2PackageName) {
@@ -133,7 +226,16 @@ public class FileNameService {
 
 	// Names are computed from input files and therefore cached
 	public String getReferenceSet(String rf2PackageName, String type, String shortName, String effectiveTime, String refsetId) {
+		return getReferenceSet(rf2PackageName, type, shortName, effectiveTime, refsetId, null);
+	}
+
+	public String getReferenceSet(String rf2PackageName, String type, String shortName, String effectiveTime, String refsetId, PackageType packageType) {
 		String fileName = dataStore.getFileName(refsetId);
+		if (fileName == null) {
+			return null;
+		}
+
+		fileName = insertPackageTypeTag(fileName, packageType);
 		boolean isLanguageReferenceSet = fileName.contains("-");
 		if (isLanguageReferenceSet) {
 			String[] split = fileName.split("-");
@@ -146,12 +248,21 @@ public class FileNameService {
 			return stringBuilder.toString();
 		}
 
-		return rf2PackageName + "/" + type + "/" + dataStore.getFileName(refsetId) + type + "_" + shortName + "_" + effectiveTime + ".txt";
+		return rf2PackageName + "/" + type + "/" + fileName + type + "_" + shortName + "_" + effectiveTime + ".txt";
 	}
 
 	// Names are computed from input files and therefore cached
 	public String getReferenceSet(String type, String shortName, String effectiveTime, String refsetId) {
+		return getReferenceSet(type, shortName, effectiveTime, refsetId, (PackageType) null);
+	}
+
+	public String getReferenceSet(String type, String shortName, String effectiveTime, String refsetId, PackageType packageType) {
 		String fileName = dataStore.getFileName(refsetId);
+		if (fileName == null) {
+			return null;
+		}
+
+		fileName = insertPackageTypeTag(fileName, packageType);
 		boolean isLanguageReferenceSet = fileName.contains("-");
 		if (isLanguageReferenceSet) {
 			String[] split = fileName.split("-");
@@ -164,7 +275,29 @@ public class FileNameService {
 			return stringBuilder.toString();
 		}
 
-		return type + "/" + dataStore.getFileName(refsetId) + type + "_" + shortName + "_" + effectiveTime + ".txt";
+		return type + "/" + fileName + type + "_" + shortName + "_" + effectiveTime + ".txt";
+	}
+
+	public static String applyCurrentConventionRenames(String input) {
+		if (input == null) {
+			return null;
+		}
+
+		input = input.replace("AssociationReference", "Association");
+		input = input.replace("SimpleRefset", "Simple");
+
+		return input;
+	}
+
+	public static String applyLegacyConventionRenames(String input) {
+		if (input == null) {
+			return null;
+		}
+
+		input = input.replaceAll("_Association(Full|Snapshot|Delta)", "_AssociationReference$1");
+		input = input.replaceAll("_Simple(Full|Snapshot|Delta)", "_SimpleRefset$1");
+
+		return input;
 	}
 
 	// e.g. der2_sRefset_XXXXSimpleMapSnapshot_XX_20250930 => der2_sRefset_SimpleMapSnapshot_XX_20250930
@@ -200,6 +333,50 @@ public class FileNameService {
 		return String.join("/", inputBySlash);
 	}
 
+	// e.g. Terminology/sct2_ConceptEdition_Full_INT_20260101.txt => Terminology/sct2_Concept_Full_INT_20260101.txt
+	public static String removePackageTypeTag(String input) {
+		if (input == null || input.isEmpty()) {
+			return input;
+		}
+
+		String[] bySlash = input.split("/");
+		String lastSegment = bySlash[bySlash.length - 1];
+		String[] byUnderscore = lastSegment.split("_", 3);
+		if (byUnderscore.length < 2) {
+			return input;
+		}
+
+		String contentType = byUnderscore[1];
+		for (PackageType tag : PackageType.values()) {
+			if (contentType.endsWith(tag.getTag())) {
+				byUnderscore[1] = contentType.substring(0, contentType.length() - tag.getTag().length());
+				bySlash[bySlash.length - 1] = String.join("_", byUnderscore);
+
+				return String.join("/", bySlash);
+			}
+		}
+
+		return input;
+	}
+
+	// e.g. Terminology/sct2_Concept_Full_INT_20260101.txt + Edition => Terminology/sct2_ConceptEdition_Full_INT_20260101.txt
+	public static String insertPackageTypeTag(String input, PackageType packageType) {
+		if (packageType == null || input == null || input.isEmpty()) {
+			return input;
+		}
+
+		String[] bySlash = input.split("/");
+		String lastSegment = bySlash[bySlash.length - 1];
+		String[] byUnderscore = lastSegment.split("_", 3);
+		if (byUnderscore.length < 2) {
+			return input;
+		}
+
+		byUnderscore[1] = byUnderscore[1] + packageType.getTag();
+		bySlash[bySlash.length - 1] = String.join("_", byUnderscore);
+		return String.join("/", bySlash);
+	}
+
 	// e.g. Refset/Content/der2_cRefset_AssociationReference => Refset/Content/der2_cRefset_900000000000527005
 	public static String replaceReferenceSetNameWithReferenceSetType(String referenceSetName, String referenceSetType) {
 		if (referenceSetName == null || referenceSetName.isEmpty() || referenceSetType == null || referenceSetType.isEmpty()) {
@@ -217,5 +394,9 @@ public class FileNameService {
 
 	private static boolean mrcmIsNextWord(String thirdUnderscore, int startIndex) {
 		return thirdUnderscore.startsWith("MRCM", startIndex);
+	}
+
+	private static String tag(PackageType packageType) {
+		return packageType != null ? packageType.getTag() : "";
 	}
 }
